@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jiaxu Industrial Marks"
+  short_description: "Precision logos, brand marks, and app icons for manufacturing, machining, robotics, heavy industry, and architecture"
+  default_prompt: "Use $jiaxu-industrial-marks to design three coherent, fabrication-ready industrial brand mark directions, verify the chosen mark across all 5 engineering layers, and export the complete vector/DXF/icon kit."

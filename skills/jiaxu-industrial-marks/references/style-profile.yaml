@@ -1,0 +1,135 @@
+version: 1
+skill: jiaxu-industrial-marks
+domain: "manufacturing, machining, robotics, heavy industry, architecture, construction, industrial software"
+
+identity:
+  core_values:
+    - precision
+    - structural_honesty
+    - mass_stability
+    - modularity
+    - longevity
+  avoid_tones:
+    - playful_mascot_cute
+    - soft_toy_3d_clay
+    - generic_saas_neon_glow
+    - clipart_literalism
+    - fake_brushed_chrome_gradient
+
+brief:
+  formula: "Structural Essence + Geometric Mechanism + Fabrication Floor + Signature Tension"
+  concept_count: 3
+  concept_difference_rule: "Use 3 distinct Archetypes (A1-A6); never submit palette-only variants as separate concepts."
+
+geometry:
+  grid_systems:
+    - "8x8"
+    - "12x12"
+    - "16x16"
+    - "24x24"
+    - "din_1_sqrt2"
+    - "isometric_30_60"
+  clean_angles_deg: [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180]
+  near_miss_angle_warn_deg:
+    min: 0.3
+    max: 3.0
+  major_shape_count:
+    min: 1
+    max: 6
+  max_recommended_anchors: 120
+  corner_treatment: "single_family"
+  coordinate_max_decimals: 2
+  preferred_svg_commands: ["M", "L", "H", "V", "A", "Z"]
+
+fabrication_tolerances:
+  # All ratios are normalized to mark bounding square side S = 1.0
+  floors:
+    digital_only:
+      min_feature_ratio: 0.03125        # 1/32 (1 px at 32 px)
+      min_gap_ratio: 0.0357             # 1/28
+      stencil_required: false
+      description: "Web, desktop app icons, and digital UI (16-1024 px)."
+    cad_toolbar_16px:
+      min_feature_ratio: 0.0625         # 1/16 (1 px at 16 px)
+      min_gap_ratio: 0.0625             # 1/16
+      stencil_required: false
+      description: "High-density Windows .ico and CAD/BIM 16x16 / 24x24 ribbon toolbars."
+    laser_etch_12mm:
+      min_feature_ratio: 0.0416         # 1/24 (0.5 mm at 12 mm nameplate)
+      min_gap_ratio: 0.0416             # 1/24
+      stencil_required: false
+      description: "1-bit laser engraving / anodized aluminum nameplates / steel marks."
+    cnc_machining:
+      min_feature_ratio: 0.0500         # 1/20
+      min_gap_ratio: 0.0500             # 1/20
+      stencil_required: false
+      inner_fillet_advisory: "Declare min internal corner fillet R >= endmill radius r_tool for pocket milling."
+      description: "CNC pocket milling, die engraving, and machined badges."
+    casting_embroidery:
+      min_feature_ratio: 0.0625         # 1/16 (~1.25 mm at 20 mm chest/cast mark)
+      min_gap_ratio: 0.0556             # 1/18 (~1.1 mm stitch/draft clearance)
+      stencil_required: false
+      description: "Sand/die casting, stamping, hardhat transfers, and workwear embroidery."
+    cutout_stencil:
+      min_feature_ratio: 0.0625         # 1/16
+      min_gap_ratio: 0.0556             # 1/18
+      stencil_bridge_min_ratio: 0.0556  # ~1/18
+      stencil_required: true
+      description: "Sheet-metal laser/plasma cutout and crate spray stencils (zero unbridged closed islands)."
+  reversed_irradiation_thinning_pct:
+    min: 2.0
+    max: 4.0
+
+color:
+  max_brand_hues: 2
+  max_total_swatches: 4
+  master_must_work_1bit: true
+  computed_spaces: ["sRGB_hex", "OKLCH", "CIELAB_D50"]
+  never_fabricate: ["CMYK_without_ICC", "RAL_guess", "Pantone_guess", "NCS_guess"]
+  accessibility:
+    grayscale_min_delta_L: 25.0
+    apca_min_lc_large: 60.0
+    cvd_min_delta_e2000: 12.0
+    cvd_modes: ["deuteranopia", "protanopia"]
+  iso_3864_safety_guard:
+    enabled: true
+    warning_yellow_rgb_range: { h_deg: [40, 62], c_min: 0.12 }
+    prohibition_red_rgb_range: { h_deg: [15, 38], c_min: 0.16 }
+    rule: "Flag marks pairing warning-yellow + black with triangular/chevron silhouette, or red circle + diagonal slash."
+
+app_icon_track:
+  occupancy_ratio:
+    min: 0.68
+    max: 0.80
+  safe_margin_ratio:
+    min: 0.10
+    max: 0.16
+  review_sizes_px: [1024, 256, 64, 32, 24, 16]
+  desktop_formats: ["windows_ico_multi", "macos_icns", "linux_png", "svg_source"]
+  mobile_formats: ["ios_1024_opaque_no_mask", "android_adaptive_fg_bg"]
+
+originality:
+  artist_studio_or_brand_names_in_prompts: forbidden
+  imitation_phrases: forbidden
+  minimum_distinct_dimensions: 3
+  dimensions:
+    - structural_metaphor
+    - silhouette_family
+    - geometric_mechanism
+    - proportion_grid
+    - negative_space_relationship
+    - color_architecture
+    - typographic_register
+
+verification:
+  pass_score_min: 85
+  max_auto_repair_rounds: 3
+  hard_gates:
+    - no_live_text_raster_filter_foreignobject
+    - no_white_fake_knockout
+    - survives_1bit_monochrome
+    - meets_fabrication_floor_ratios
+    - stencil_zero_unbridged_islands_if_required
+    - passes_anti_slop_and_genome_budget
+    - no_iso_3864_safety_collision
+    - no_fabricated_print_or_coating_codes

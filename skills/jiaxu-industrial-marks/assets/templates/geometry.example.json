@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "name": "KESTREL CNC",
+    "archetype": "A3_machined_telemetry",
+    "fabrication_floor": "laser_etch_12mm",
+    "clear_space_units": 2
+  },
+  "canvas": {
+    "width": 1000,
+    "height": 1000,
+    "grid_unit": 50
+  },
+  "palette": {
+    "ground": "#16191D",
+    "primary": "#14171B",
+    "accent": "#E85D04"
+  },
+  "elements": [
+    {
+      "id": "left-jaw",
+      "type": "polygon",
+      "role": "primary",
+      "points": [
+        [150, 150],
+        [450, 150],
+        [450, 350],
+        [350, 350],
+        [350, 650],
+        [450, 650],
+        [450, 850],
+        [150, 850]
+      ],
+      "chamfer": 50,
+      "chamfer_corners": [0, 7]
+    },
+    {
+      "id": "right-jaw",
+      "type": "polygon",
+      "role": "primary",
+      "points": [
+        [550, 150],
+        [850, 150],
+        [850, 850],
+        [550, 850],
+        [550, 650],
+        [650, 650],
+        [650, 350],
+        [550, 350]
+      ],
+      "chamfer": 50,
+      "chamfer_corners": [1, 2]
+    },
+    {
+      "id": "precision-datum-core",
+      "type": "rect",
+      "role": "accent",
+      "x": 450,
+      "y": 425,
+      "width": 100,
+      "height": 150,
+      "chamfer": 25
+    }
+  ]
+}

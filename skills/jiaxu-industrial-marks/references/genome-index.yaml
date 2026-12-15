@@ -1,0 +1,93 @@
+version: 1
+purpose: "Lightweight Stage S1 routing index. Match user vertical + tone + fabrication floor to 3 distinct Archetypes, then load ONLY one archetype file per concept."
+
+archetypes:
+  A1_swiss_blueprint:
+    file: "references/archetypes/A1-swiss-blueprint.md"
+    title: "Swiss Blueprint & Spec System (工程蓝图与规格秩序)"
+    best_verticals:
+      - precision_manufacturing
+      - metrology_testing
+      - industrial_automation
+      - bim_plm_software
+      - civil_engineering_consultancy
+    core_mood: [rational, calibrated, systematic, calm_authority]
+    supported_floors: [digital_only, cad_toolbar_16px, laser_etch_12mm, cnc_machining]
+    avoid_when: "Client wants raw monumental weight or sculptural literary warmth."
+
+  A2_chamfered_monolith:
+    file: "references/archetypes/A2-chamfered-monolith.md"
+    title: "Chamfered Monolith & Bracket (重工体量与切角构造)"
+    best_verticals:
+      - heavy_machinery
+      - general_construction
+      - structural_steel
+      - energy_power
+      - industrial_tooling
+      - sheet_metal_fabrication
+    core_mood: [monumental, load_bearing, rugged, unmistakable_at_100m]
+    supported_floors: [digital_only, cad_toolbar_16px, laser_etch_12mm, cnc_machining, casting_embroidery, cutout_stencil]
+    avoid_when: "Client is a boutique cultural architecture studio seeking refined editorial poise."
+
+  A3_machined_telemetry:
+    file: "references/archetypes/A3-machined-telemetry.md"
+    title: "Anodized Hardware & Telemetry (阳极硬件与精密仪控)"
+    best_verticals:
+      - cad_cam_software
+      - robotics_and_arms
+      - cnc_machine_tools
+      - industrial_iot_hmi
+      - uav_and_autonomous_hardware
+      - semiconductor_equipment
+    core_mood: [machined, high_precision, engineered_dark, instrument_grade]
+    supported_floors: [digital_only, cad_toolbar_16px, laser_etch_12mm, cnc_machining]
+    avoid_when: "Brand centers on natural stone, timber, concrete, or heritage masonry."
+
+  A4_tactile_architectural:
+    file: "references/archetypes/A4-tactile-architectural.md"
+    title: "Tactile Materiality & Restraint (粗野材质与盲压克制)"
+    best_verticals:
+      - architecture_practice
+      - advanced_materials_carbon_steel
+      - building_materials_facade
+      - precast_concrete
+      - premium_industrial_manufacturing
+    core_mood: [elemental, monolithic_restraint, material_honesty, timeless]
+    supported_floors: [digital_only, laser_etch_12mm, cnc_machining, casting_embroidery]
+    avoid_when: "Primary application is a dense colorful mobile/HMI icon needing high chroma signal."
+
+  A5_kinetic_monoline:
+    file: "references/archetypes/A5-kinetic-monoline.md"
+    title: "Precision Multi-Track & Path (多轨连续工艺线标)"
+    best_verticals:
+      - laser_cutting_and_welding
+      - surface_finishing_polishing
+      - cam_toolpath_software
+      - process_manufacturing_fluid
+      - smart_logistics_conveyor
+      - robotics_motion_control
+    core_mood: [continuous_flow, toolpath_precision, kinetic_discipline, clean_cut]
+    supported_floors: [digital_only, laser_etch_12mm, cutout_stencil]
+    avoid_when: "Fabrication floor is heavy sand casting or tiny 16 px toolbar where parallel gaps close."
+
+  A6_editorial_architectural:
+    file: "references/archetypes/A6-editorial-architectural.md"
+    title: "Architectural Editorial Contrast (建筑人文与衬线反差)"
+    best_verticals:
+      - boutique_architecture_studio
+      - bespoke_architectural_construction
+      - urban_regeneration
+      - design_led_building_products
+      - architectural_production_support
+    core_mood: [intellectual, spatial_poise, anti_hardhat_cliche, crafted]
+    supported_floors: [digital_only, laser_etch_12mm]
+    avoid_when: "Client is heavy mining, CNC shop floor tooling, or requires stencil metal cutouts."
+
+routing_defaults_by_vertical:
+  cnc_machining_and_molds:       [A3_machined_telemetry, A5_kinetic_monoline, A1_swiss_blueprint]
+  robotics_and_automation:       [A3_machined_telemetry, A1_swiss_blueprint, A2_chamfered_monolith]
+  general_manufacturing:         [A2_chamfered_monolith, A4_tactile_architectural, A1_swiss_blueprint]
+  heavy_industry_and_energy:     [A2_chamfered_monolith, A4_tactile_architectural, A5_kinetic_monoline]
+  industrial_software_cad_bim:   [A3_machined_telemetry, A1_swiss_blueprint, A5_kinetic_monoline]
+  construction_and_civil_eng:    [A2_chamfered_monolith, A1_swiss_blueprint, A4_tactile_architectural]
+  architecture_and_materials:    [A4_tactile_architectural, A6_editorial_architectural, A1_swiss_blueprint]

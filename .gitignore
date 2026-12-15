@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local working / delivery artifacts
+work/
+delivery/
+tmp/
+*.iconset/
+
+# Private moodboard screenshots (never commit third-party copyrighted images)
+private-references/
+moodboards/

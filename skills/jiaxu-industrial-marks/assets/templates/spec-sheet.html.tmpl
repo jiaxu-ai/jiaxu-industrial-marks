@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{BRAND_NAME}} — Industrial Engineering Brand Specification</title>
+  <style>
+    :root { --bg: #0f1318; --panel: #171d24; --line: #2a3441; --ink: #edf2f7; --muted: #94a3b8; --signal: #e85d04; }
+    body.light { --bg: #f4f6f8; --panel: #ffffff; --line: #d4dce4; --ink: #14181e; --muted: #52606d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 4px 10px; }
+    .btn { cursor: pointer; font-family: ui-monospace, monospace; font-size: 12px; padding: 6px 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+    main { max-width: 1200px; margin: 0 auto; padding: 32px; display: grid; gap: 24px; }
+    section { background: var(--panel); border: 1px solid var(--line); padding: 24px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.04em; }
+    h2 { margin: 0 0 16px; font-family: ui-monospace, monospace; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .stage { border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 36px; min-height: 300px; }
+    .stage.dark { background: #14171b; }
+    .stage.light { background: #f8fafc; }
+    .stage svg { width: 220px; height: 220px; }
+    .bp-wrap svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .swatch { border: 1px solid var(--line); display: flex; gap: 14px; padding: 14px; align-items: center; }
+    .chip { width: 56px; height: 56px; border: 1px solid var(--line); flex-shrink: 0; }
+    .meta { display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
+    .meta code { font-family: ui-monospace, monospace; color: var(--muted); }
+    pre { overflow: auto; font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg); padding: 16px; border: 1px solid var(--line); max-height: 380px; }
+    @media (max-width: 780px) { .hero-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>{{BRAND_NAME}}</h1>
+      <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="tag">ARCHETYPE: {{ARCHETYPE}}</span>
+        <span class="tag">FLOOR: {{FLOOR}}</span>
+        <span class="tag">SCORE: {{SCORE}}/100 · {{VERDICT}}</span>
+      </div>
+    </div>
+    <button class="btn" onclick="document.body.classList.toggle('light')">TOGGLE LIGHT / DARK</button>
+  </header>
+  <main>
+    <section>
+      <h2>01 · Master Vector Mark (Light & Dark Substrates)</h2>
+      <div class="hero-grid">
+        <div class="stage light">{{MASTER_SVG}}</div>
+        <div class="stage dark">{{DARK_SVG}}</div>
+      </div>
+    </section>
+    <section>
+      <h2>02 · Same-Source Engineering Construction Blueprint</h2>
+      <div class="bp-wrap">{{BLUEPRINT_SVG}}</div>
+    </section>
+    <section>
+      <h2>03 · Honest Color & Coating Tokens (*Lab D50 Derived from sRGB)</h2>
+      <div class="swatches">{{SWATCHES_HTML}}</div>
+    </section>
+    <section>
+      <h2>04 · Machine-Verified Receipt (L1–L5)</h2>
+      <pre>{{RECEIPT_JSON}}</pre>
+    </section>
+  </main>
+</body>
+</html>

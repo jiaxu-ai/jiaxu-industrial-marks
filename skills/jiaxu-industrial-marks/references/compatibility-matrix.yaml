@@ -1,0 +1,135 @@
+version: 1
+purpose: "Machine-verified Anti-Frankenstein governance matrix. Read by both Agent (S1) and scripts/check_genome.py (L1)."
+
+budget:
+  archetype: 1
+  primary_form: 1
+  secondary_form_max: 1
+  grid: 1
+  type_pair: 1
+  color_system: 1
+  surface_max: 1
+
+valid_atoms:
+  forms:
+    - FORM-01   # 180-deg rotational symmetry dual-half interlock
+    - FORM-02   # Wordmark-derived 45-deg chamfer structural bracket
+    - FORM-03   # Multi-track parallel mitered monoline (2-3 tracks)
+    - FORM-04   # Monolithic mass with geometric negative-space carve
+    - FORM-05   # Zero-island stencil fabrication bridge
+    - FORM-06   # Horizontal datum / measuring macron bar & micro-anchor
+    - FORM-07   # 30/60-deg isometric folded ribbon / plane
+    - FORM-08   # Architectural plan/section wall thickness & cantilever cut
+    - FORM-09   # Negative-space industrial tool/part pun inside heavy letterform
+    - FORM-10   # Isometric corner fold with 30-deg perspective lockup
+  grids:
+    - GRID-01   # Integer engineering module (8/12/16/24)
+    - GRID-02   # DIN 1:sqrt(2) architectural sheet ratio
+    - GRID-03   # 30/60-deg isometric triangular grid
+    - GRID-04   # Exposed 1px Bento technical spec grid (VI/cards)
+    - GRID-05   # Swiss 3-column numbered technical index (01/02/03)
+  types:
+    - TYPE-01   # Extended geometric sans + technical monospace metadata
+    - TYPE-02   # Constructed grotesk + ultra-light technical grotesk
+    - TYPE-03   # Architectural editorial serif + precision annotation sans
+    - TYPE-04   # Custom chamfered/stencil display + DIN-lineage engineering body
+  colors:
+    - COLOR-01  # Anodized/graphite dark ground + single high-vis industrial signal
+    - COLOR-02  # Mineral earth & architectural neutrals (limestone/taupe/charcoal + rust/amber)
+    - COLOR-03  # Aerospace blueprint (midnight navy + anodized copper + telemetry cyan)
+    - COLOR-04  # Absolute monochrome black/white foundation + minimal utility accent
+  surfaces:
+    - SURF-01   # Matte anodized aluminum / gunmetal chassis
+    - SURF-02   # Blind deboss on heavy uncoated / terracotta stock
+    - SURF-03   # Raw granular graphite / board-formed concrete recess
+    - SURF-04   # Cleanroom ceramic grid / subtle machined bevel (app icon/VI only)
+    - SURF-05   # Heat-treated timber stamp / scaffolding mesh banner
+
+archetype_bindings:
+  A1_swiss_blueprint:
+    native_forms: [FORM-01, FORM-06, FORM-08, FORM-10]
+    native_grids: [GRID-01, GRID-03, GRID-04, GRID-05]
+    native_types: [TYPE-01, TYPE-02]
+    native_colors: [COLOR-03, COLOR-04, COLOR-01]
+    native_surfaces: [SURF-04, SURF-02]
+    forbidden_forms: [FORM-04, FORM-09]
+    forbidden_types: [TYPE-04]
+    forbidden_surfaces: [SURF-03]
+
+  A2_chamfered_monolith:
+    native_forms: [FORM-02, FORM-04, FORM-05, FORM-09]
+    native_grids: [GRID-01, GRID-05]
+    native_types: [TYPE-04, TYPE-02]
+    native_colors: [COLOR-01, COLOR-04, COLOR-02]
+    native_surfaces: [SURF-01, SURF-03, SURF-05]
+    forbidden_forms: [FORM-03, FORM-06, FORM-10]
+    forbidden_types: [TYPE-03]
+    forbidden_surfaces: [SURF-02]
+
+  A3_machined_telemetry:
+    native_forms: [FORM-02, FORM-04, FORM-07, FORM-01]
+    native_grids: [GRID-01, GRID-03, GRID-04]
+    native_types: [TYPE-01, TYPE-02]
+    native_colors: [COLOR-01, COLOR-03, COLOR-04]
+    native_surfaces: [SURF-01, SURF-04]
+    forbidden_forms: [FORM-06, FORM-09]
+    forbidden_types: [TYPE-03]
+    forbidden_surfaces: [SURF-02, SURF-05]
+
+  A4_tactile_architectural:
+    native_forms: [FORM-04, FORM-08, FORM-01, FORM-10]
+    native_grids: [GRID-02, GRID-03, GRID-05]
+    native_types: [TYPE-02, TYPE-03]
+    native_colors: [COLOR-02, COLOR-04]
+    native_surfaces: [SURF-02, SURF-03, SURF-05]
+    forbidden_forms: [FORM-03, FORM-07]
+    forbidden_types: [TYPE-04]
+    forbidden_surfaces: [SURF-01, SURF-04]
+
+  A5_kinetic_monoline:
+    native_forms: [FORM-03, FORM-05, FORM-07, FORM-01]
+    native_grids: [GRID-01, GRID-03, GRID-04]
+    native_types: [TYPE-02, TYPE-01]
+    native_colors: [COLOR-01, COLOR-04, COLOR-03]
+    native_surfaces: [SURF-01, SURF-04]
+    forbidden_forms: [FORM-04, FORM-09, FORM-06]
+    forbidden_types: [TYPE-03]
+    forbidden_surfaces: [SURF-03]
+
+  A6_editorial_architectural:
+    native_forms: [FORM-06, FORM-08]
+    native_grids: [GRID-02, GRID-04]
+    native_types: [TYPE-03]
+    native_colors: [COLOR-02, COLOR-04]
+    native_surfaces: [SURF-02]
+    forbidden_forms: [FORM-02, FORM-03, FORM-05, FORM-07, FORM-09]
+    forbidden_types: [TYPE-01, TYPE-04]
+    forbidden_surfaces: [SURF-01, SURF-04, SURF-05]
+
+hard_pair_collisions:
+  - pair: [FORM-03, FORM-04]
+    reason: "Multi-track parallel strokes and heavy monolithic blocks destroy weight hierarchy below 24 px."
+  - pair: [FORM-03, FORM-09]
+    reason: "Negative-space letterform puns require heavy solid walls, incompatible with parallel monoline tracks."
+  - pair: [FORM-07, GRID-02]
+    reason: "30/60-deg isometric projection conflicts with strict orthogonal DIN 1:sqrt(2) planar layout."
+  - pair: [FORM-10, GRID-02]
+    reason: "Isometric corner-fold perspective conflicts with orthogonal DIN 1:sqrt(2) planar grid."
+  - pair: [TYPE-03, COLOR-01]
+    reason: "Architectural editorial serif paired with high-vis anodized dark + signal neon creates stylistic dissonance."
+  - pair: [TYPE-03, FORM-05]
+    reason: "Editorial serif warmth clashes with utilitarian stencil crate cutouts."
+  - pair: [FORM-02, FORM-06]
+    reason: "Heavy 45-deg industrial brackets and delicate horizontal editorial datum bars fight for framing authority."
+
+fabrication_floor_constraints:
+  cutout_stencil:
+    forbidden_forms: [FORM-03, FORM-06, FORM-07, FORM-10]
+    required_or_recommended_forms: [FORM-05, FORM-02, FORM-04]
+    reason: "Sheet-metal cutout/stencil requires bridged single-plane topology with zero floating islands."
+  casting_embroidery:
+    forbidden_forms: [FORM-03, FORM-06, FORM-10]
+    reason: "Parallel narrow gaps and thin perspective wireframes clog in sand casting and break in embroidery."
+  cad_toolbar_16px:
+    forbidden_forms: [FORM-03, FORM-06, FORM-10]
+    reason: "3-track parallel lines and hairline perspective frames blur into gray mud at 16x16 px."
