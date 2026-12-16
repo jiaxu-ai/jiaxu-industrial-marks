@@ -94,6 +94,30 @@ class TestIndustrialSvgAudit(unittest.TestCase):
         self.assertEqual(rep_pass["status"], "PASS")
         self.assertEqual(rep_pass["unbridged_islands"], 0)
 
+    def test_outer_chamfer_not_misflagged_as_thin_wall_while_real_thin_arm_caught(self) -> None:
+        # Solid 800x800 block with crisp 30px (3.75%) 45-deg outer corner chamfers: wall is 800px, NOT 30px
+        chamfered_block = self._write_svg(
+            """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+            <title>Chamfered Solid</title>
+            <path d="M 130 100 L 870 100 L 900 130 L 900 870 L 870 900 L 130 900 L 100 870 L 100 130 Z" fill="#14171B"/>
+            </svg>"""
+        )
+        rep_block = industrial_svg_audit.audit_svg(chamfered_block, fabrication_floor="cad_toolbar_16px")
+        self.assertEqual(rep_block["status"], "PASS")
+        self.assertGreaterEqual(rep_block["min_feature_ratio"], 0.9)
+
+        # Real U-shaped bracket with genuinely thin 30px arms (0.0375 < 0.0625) must still FAIL
+        thin_u = self._write_svg(
+            """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+            <title>Thin U Arm</title>
+            <path d="M 100 100 L 130 100 L 130 800 L 870 800 L 870 100 L 900 100 L 900 900 L 100 900 Z" fill="#14171B"/>
+            </svg>"""
+        )
+        rep_thin = industrial_svg_audit.audit_svg(thin_u, fabrication_floor="cad_toolbar_16px")
+        self.assertEqual(rep_thin["status"], "FAIL")
+        codes = {f["code"] for f in rep_thin["findings"]}
+        self.assertIn("min-feature-violation", codes)
+
 
 if __name__ == "__main__":
     unittest.main()

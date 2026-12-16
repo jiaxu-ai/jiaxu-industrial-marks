@@ -125,26 +125,61 @@ def _bbox_contains(outer: tuple[float, float, float, float], inner: tuple[float,
     )
 
 
+def _unit_vec(a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float] | None:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l = math.hypot(dx, dy)
+    if l < 1e-9:
+        return None
+    return (dx / l, dy / l)
+
+
 def _estimate_polygon_thickness(pts: list[tuple[float, float]]) -> float:
     """Estimate narrowest local wall thickness of a simple closed polygon.
 
     Uses both bounding-box short edge and minimum non-adjacent vertex-to-edge
-    distance to catch thin bars, slits, and bridges.
+    distance to catch thin bars, slits, and bridges while ignoring outer convex
+    chamfer bevels whose two flanking edges are not anti-parallel.
     """
     n = len(pts)
     if n < 3:
         return 0.0
     x0, y0, x1, y1 = common.polygon_bbox(pts)
     best = min(x1 - x0, y1 - y0)
-    # Check non-adjacent edge distances (skip edges sharing vertex i)
+
     for i in range(n):
         p = pts[i]
         for j in range(n):
-            if j == i or (j + 1) % n == i or j == (i - 1) % n:
+            a = pts[j]
+            b = pts[(j + 1) % n]
+            if j == i or (j + 1) % n == i:
                 continue
-            d = common.point_to_segment_dist(p, pts[j], pts[(j + 1) % n])
-            if 1e-4 < d < best:
-                best = d
+
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            l2 = dx * dx + dy * dy
+            if l2 < 1e-12:
+                continue
+            t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+            qx, qy = a[0] + t * dx, a[1] + t * dy
+            d = math.hypot(p[0] - qx, p[1] - qy)
+            if d <= 1e-4 or d >= best:
+                continue
+
+            # If the closest point on edge j collapses onto an adjacent vertex of i,
+            # p->q is simply a polygon edge (e.g. a 45-deg outer corner chamfer).
+            # Only treat it as a thin bar end-cap when the two edges flanking that
+            # bridge edge run roughly anti-parallel (dot < -0.5).
+            if t <= 1e-4 and j == (i + 1) % n:
+                u_before = _unit_vec(pts[(i - 1) % n], pts[i])
+                u_after = _unit_vec(a, b)
+                if u_before and u_after and (u_before[0] * u_after[0] + u_before[1] * u_after[1]) > -0.5:
+                    continue
+            elif t >= 1.0 - 1e-4 and (j + 1) % n == (i - 1) % n:
+                u_before = _unit_vec(a, b)
+                u_after = _unit_vec(pts[i], pts[(i + 1) % n])
+                if u_before and u_after and (u_before[0] * u_after[0] + u_before[1] * u_after[1]) > -0.5:
+                    continue
+
+            best = d
     return best
 
 

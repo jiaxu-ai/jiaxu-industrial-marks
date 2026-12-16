@@ -33,6 +33,41 @@ class TestGeometryBlueprintAndDxf(unittest.TestCase):
             self.assertEqual(audit["status"], "PASS")
             self.assertEqual(audit["near_miss_angles"], 0)
 
+    def test_xml_special_chars_and_rect_chamfer_hole(self) -> None:
+        import json
+
+        geo = {
+            "metadata": {"name": "CAD & CAM <Mark>", "archetype": "A3_machined_telemetry", "fabrication_floor": "cad_toolbar_16px"},
+            "canvas": {"width": 1000, "height": 1000, "grid_unit": 50},
+            "palette": {"primary": "#14171B"},
+            "elements": [
+                {
+                    "id": "frame",
+                    "type": "rect",
+                    "x": 100,
+                    "y": 100,
+                    "width": 800,
+                    "height": 800,
+                    "chamfer": 30,
+                    "holes": [
+                        {
+                            "points": [[300, 300], [700, 300], [700, 700], [300, 700]],
+                            "chamfer": 40,
+                        }
+                    ],
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            gp = Path(td) / "geo.json"
+            gp.write_text(json.dumps(geo), encoding="utf-8")
+            res = geometry_blueprint.build_from_geometry(gp, Path(td) / "out")
+            self.assertEqual(res["status"], "PASS")
+            resolved = geometry_blueprint.resolve_elements(geo)
+            cc_svg = geometry_blueprint.render_master_svg(geo, resolved, mode="current-color")
+            self.assertIn('fill="currentColor"', cc_svg)
+            self.assertIn("CAD &amp; CAM &lt;Mark&gt;", cc_svg)
+
 
 if __name__ == "__main__":
     unittest.main()

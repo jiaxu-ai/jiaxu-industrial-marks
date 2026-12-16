@@ -151,9 +151,11 @@ def run_verification(
     score = max(0, score)
 
     l2_ok = (
-        svg_rep.get("live_text", 0) == 0
+        svg_rep.get("viewBox") is not None
+        and svg_rep.get("live_text", 0) == 0
         and svg_rep.get("rasters", 0) == 0
         and svg_rep.get("filters", 0) == 0
+        and svg_rep.get("foreign_objects", 0) == 0
         and svg_rep.get("fake_knockouts", 0) == 0
     )
     l3_ok = not any(
@@ -182,6 +184,7 @@ def run_verification(
                 "live_text": svg_rep.get("live_text", 0),
                 "rasters": svg_rep.get("rasters", 0),
                 "filters": svg_rep.get("filters", 0),
+                "foreign_objects": svg_rep.get("foreign_objects", 0),
                 "fake_knockouts": svg_rep.get("fake_knockouts", 0),
                 "near_miss_angles": svg_rep.get("near_miss_angles", 0),
                 "unexpanded_strokes": svg_rep.get("unexpanded_strokes", 0),

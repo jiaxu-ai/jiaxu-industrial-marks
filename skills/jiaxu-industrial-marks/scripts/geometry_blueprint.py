@@ -25,6 +25,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as _xml_escape
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -77,8 +78,8 @@ def offset_polygon(pts: list[tuple[float, float]], delta: float) -> list[tuple[f
     area = common.polygon_signed_area(pts)
     orient = 1.0 if area >= 0 else -1.0
 
-    # Compute shifted edge lines (point + direction)
-    lines: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    # Compute shifted edge lines (point + direction) while tracking matching start vertex
+    lines: list[tuple[tuple[float, float], tuple[float, float], tuple[float, float]]] = []
     for i in range(n):
         a = pts[i]
         b = pts[(i + 1) % n]
@@ -89,15 +90,15 @@ def offset_polygon(pts: list[tuple[float, float]], delta: float) -> list[tuple[f
         # Inward normal for SVG y-down coords
         nx = -dy / length * orient
         ny = dx / length * orient
-        lines.append(((a[0] + nx * delta, a[1] + ny * delta), (dx / length, dy / length)))
+        lines.append(((a[0] + nx * delta, a[1] + ny * delta), (dx / length, dy / length), a))
 
     m = len(lines)
     if m < 3:
         return pts
     out: list[tuple[float, float]] = []
     for i in range(m):
-        p1, d1 = lines[(i - 1) % m]
-        p2, d2 = lines[i]
+        p1, d1, _ = lines[(i - 1) % m]
+        p2, d2, orig = lines[i]
         denom = d1[0] * d2[1] - d1[1] * d2[0]
         if abs(denom) < 1e-6:
             out.append(p2)
@@ -106,7 +107,6 @@ def offset_polygon(pts: list[tuple[float, float]], delta: float) -> list[tuple[f
         t = (rx * d2[1] - ry * d2[0]) / denom
         ix, iy = p1[0] + t * d1[0], p1[1] + t * d1[1]
         # Clamp extreme miter spikes
-        orig = pts[i % n]
         if math.hypot(ix - orig[0], iy - orig[1]) > abs(delta) * 4.0:
             out.append(orig)
         else:
@@ -136,13 +136,26 @@ def resolve_elements(geo: dict[str, Any]) -> list[dict[str, Any]]:
         fill = el.get("fill") or palette.get(role) or default_fill
         eid = el.get("id") or f"part_{idx + 1}"
 
+        def _resolve_holes(raw_holes: list[Any]) -> list[list[tuple[float, float]]]:
+            parsed_holes: list[list[tuple[float, float]]] = []
+            for h_def in raw_holes:
+                if isinstance(h_def, dict):
+                    hpts = [(float(p[0]), float(p[1])) for p in h_def["points"]]
+                    hch = float(h_def.get("chamfer", 0))
+                    if hch > 0:
+                        hpts = chamfer_polygon(hpts, hch, h_def.get("chamfer_corners"))
+                    parsed_holes.append(hpts)
+                else:
+                    parsed_holes.append([(float(p[0]), float(p[1])) for p in h_def])
+            return parsed_holes
+
         if kind == "rect":
             x, y, w, h = float(el["x"]), float(el["y"]), float(el["width"]), float(el["height"])
             pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
             ch = float(el.get("chamfer", 0))
             if ch > 0:
                 pts = chamfer_polygon(pts, ch, el.get("chamfer_corners"))
-            holes = [[(float(p[0]), float(p[1])) for p in hole] for hole in el.get("holes", [])]
+            holes = _resolve_holes(el.get("holes", []))
             resolved.append({"id": eid, "kind": "poly", "role": role, "fill": fill, "outer": pts, "holes": holes, "chamfer": ch})
 
         elif kind == "polygon":
@@ -150,16 +163,7 @@ def resolve_elements(geo: dict[str, Any]) -> list[dict[str, Any]]:
             ch = float(el.get("chamfer", 0))
             if ch > 0:
                 pts = chamfer_polygon(pts, ch, el.get("chamfer_corners"))
-            holes = []
-            for h_def in el.get("holes", []):
-                if isinstance(h_def, dict):
-                    hpts = [(float(p[0]), float(p[1])) for p in h_def["points"]]
-                    hch = float(h_def.get("chamfer", 0))
-                    if hch > 0:
-                        hpts = chamfer_polygon(hpts, hch, h_def.get("chamfer_corners"))
-                    holes.append(hpts)
-                else:
-                    holes.append([(float(p[0]), float(p[1])) for p in h_def])
+            holes = _resolve_holes(el.get("holes", []))
             resolved.append({"id": eid, "kind": "poly", "role": role, "fill": fill, "outer": pts, "holes": holes, "chamfer": ch})
 
         elif kind == "circle":
@@ -193,11 +197,11 @@ def render_master_svg(
     canvas = geo.get("canvas", {})
     w = int(canvas.get("width", 1000))
     h = int(canvas.get("height", 1000))
-    title = geo.get("metadata", {}).get("name", "Industrial Mark")
+    title = _xml_escape(str(geo.get("metadata", {}).get("name", "Industrial Mark")))
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
-        f"  <title>{title} ({mode})</title>",
+        f"  <title>{title} ({_xml_escape(mode)})</title>",
     ]
 
     for part in resolved:
@@ -205,19 +209,22 @@ def render_master_svg(
             fill = "#111111"
         elif mode in ("1bit-white", "reversed-thinned"):
             fill = "#FFFFFF"
+        elif mode == "current-color":
+            fill = "currentColor"
         elif mode == "dark-surface":
             fill = "#EDF0F3" if part["role"] == "primary" else part["fill"]
         else:
             fill = part["fill"]
 
+        pid = _xml_escape(str(part["id"]), {'"': "&quot;"})
         if part["kind"] == "circle":
             r = max(1.0, part["r"] - thin_delta) if thin_delta > 0 else part["r"]
             lines.append(
-                f'  <circle id="{part["id"]}" cx="{_fmt(part["cx"])}" cy="{_fmt(part["cy"])}" r="{_fmt(r)}" fill="{fill}"/>'
+                f'  <circle id="{pid}" cx="{_fmt(part["cx"])}" cy="{_fmt(part["cy"])}" r="{_fmt(r)}" fill="{fill}"/>'
             )
         elif part["kind"] == "raw_path":
             lines.append(
-                f'  <path id="{part["id"]}" d="{part["d"]}" fill="{fill}" fill-rule="evenodd"/>'
+                f'  <path id="{pid}" d="{part["d"]}" fill="{fill}" fill-rule="evenodd"/>'
             )
         else:
             outer = offset_polygon(part["outer"], thin_delta) if thin_delta > 0 else part["outer"]
@@ -226,7 +233,7 @@ def render_master_svg(
             d_segs = [_poly_to_d(outer)] + [_poly_to_d(hp) for hp in holes]
             d_str = " ".join(d_segs)
             fr = ' fill-rule="evenodd"' if holes else ""
-            lines.append(f'  <path id="{part["id"]}" d="{d_str}" fill="{fill}"{fr}/>')
+            lines.append(f'  <path id="{pid}" d="{d_str}" fill="{fill}"{fr}/>')
 
     lines.append("</svg>\n")
     return "\n".join(lines)
@@ -239,9 +246,9 @@ def render_blueprint_svg(geo: dict[str, Any], resolved: list[dict[str, Any]]) ->
     h = int(canvas.get("height", 1000))
     u = float(canvas.get("grid_unit", 50))
     meta = geo.get("metadata", {})
-    name = meta.get("name", "INDUSTRIAL MARK")
-    arch = meta.get("archetype", "A3_machined_telemetry")
-    floor = meta.get("fabrication_floor", "laser_etch_12mm")
+    name = _xml_escape(str(meta.get("name", "INDUSTRIAL MARK")))
+    arch = _xml_escape(str(meta.get("archetype", "A3_machined_telemetry")))
+    floor = _xml_escape(str(meta.get("fabrication_floor", "laser_etch_12mm")))
     clear_u = float(meta.get("clear_space_units", 2))
 
     # Sheet layout: blueprint area + engineering title block footer
